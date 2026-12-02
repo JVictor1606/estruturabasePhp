@@ -69,7 +69,9 @@ class Logger
 
     private static function descrever(Throwable $e): string
     {
-        return $e::class . ': ' . $e->getMessage() . ' em ' . self::caminhoRelativo($e->getFile()) . ':' . $e->getLine();
+        $onde = self::caminhoRelativo($e->getFile()) . ':' . $e->getLine();
+
+        return $e::class . ': ' . $e->getMessage() . ' em ' . $onde;
     }
 
     private static function caminhoRelativo(string $caminho): string
@@ -87,7 +89,8 @@ class Logger
             mkdir($dir, 0775, true);
         }
 
-        $linha = sprintf('[%s] %s: %s%s', date('Y-m-d H:i:s'), $level, self::umaLinha($message), self::contexto()) . PHP_EOL;
+        $texto = self::umaLinha($message);
+        $linha = sprintf('[%s] %s: %s%s', date('Y-m-d H:i:s'), $level, $texto, self::contexto()) . PHP_EOL;
 
         if (@file_put_contents($arquivo, $linha, FILE_APPEND | LOCK_EX) === false) {
             // Sem permissão/disco cheio: não perde o erro, manda para o log do PHP.

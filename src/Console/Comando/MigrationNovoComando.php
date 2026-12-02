@@ -24,7 +24,9 @@ final class MigrationNovoComando implements IComando
     public function executar(array $argumentos, array $opcoes): int
     {
         if (count($argumentos) < 2) {
-            throw new InvalidArgumentException('Uso: php bin/sgc.php migration:novo <Area> <nome>   (ex.: migration:novo Exemplo novos_campos)');
+            throw new InvalidArgumentException(
+                'Uso: php bin/sgc.php migration:novo <Area> <nome>   (ex.: migration:novo Exemplo novos_campos)'
+            );
         }
 
         $caminho = $this->gerador->criar($argumentos[0], $argumentos[1]);

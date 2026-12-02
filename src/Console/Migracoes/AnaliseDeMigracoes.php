@@ -32,7 +32,12 @@ final class AnaliseDeMigracoes
                     $registro['executada_em'],
                     $arquivo->vazia
                 ),
-                default => new ItemDeMigracao($arquivo->caminho, self::APLICADA, $registro['executada_em'], $arquivo->vazia),
+                default => new ItemDeMigracao(
+                    $arquivo->caminho,
+                    self::APLICADA,
+                    $registro['executada_em'],
+                    $arquivo->vazia
+                ),
             };
         }
 

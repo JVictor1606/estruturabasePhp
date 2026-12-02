@@ -23,12 +23,16 @@ final class GeradorDeMigracao
     public function caminhoPara(string $area, string $nome): string
     {
         if (preg_match('/^[A-Za-z][A-Za-z0-9]*$/', $area) !== 1) {
-            throw new InvalidArgumentException("Área inválida: \"{$area}\". Use letras e números, começando por letra (ex.: Exemplo).");
+            throw new InvalidArgumentException(
+                "Área inválida: \"{$area}\". Use letras e números, começando por letra (ex.: Exemplo)."
+            );
         }
 
         $slug = preg_replace('/[\s-]+/', '_', mb_strtolower(trim($nome))) ?? '';
         if (preg_match('/^[a-z][a-z0-9_]{1,60}$/', $slug) !== 1) {
-            throw new InvalidArgumentException("Nome inválido: \"{$nome}\". Use letras minúsculas, números e _ (ex.: novos_campos).");
+            throw new InvalidArgumentException(
+                "Nome inválido: \"{$nome}\". Use letras minúsculas, números e _ (ex.: novos_campos)."
+            );
         }
 
         return $area . '/' . ($this->agora)()->format('Ymd_His') . '_' . $slug . '.sql';

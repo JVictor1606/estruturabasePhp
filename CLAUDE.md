@@ -249,6 +249,7 @@ Regras:
 - O pipeline (`.gitlab-ci.yml`) roda sintaxe, phpcs, mensagem de commit (`tipo: texto`), phpinsights e phpstan. Hooks de Git em `.githooks/` (`bash .githooks/install.sh`).
 - Módulo novo é analisado sem configurar nada. Se ele tiver views ou arquivos fora do padrão, ajuste os `exclude` dessas configurações.
 - O phpcs reclama de quebra de linha CRLF em Windows; no CI (Linux) isso não aparece.
+- **Aviso também reprova o job**: o phpcs sai com código 1 se houver qualquer `WARNING`. Linha com mais de 120 caracteres é aviso (acima de 150 é erro). Confira como o CI, sem esconder avisos: `vendor/bin/phpcs --standard=phpcs.xml --exclude=Generic.Files.LineEndings` (no Windows, os avisos `Internal.NoCodeFound` das pastas `Views` não aparecem no CI).
 
 ## 10. Linha de comando (`sgc`)
 

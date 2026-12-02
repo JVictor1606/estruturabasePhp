@@ -28,7 +28,8 @@ final class CatalogoDeMigracoes
 
         $base = rtrim(str_replace('\\', '/', $this->pasta), '/') . '/';
         $achadas = [];
-        $itens = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($this->pasta, FilesystemIterator::SKIP_DOTS));
+        $diretorio = new RecursiveDirectoryIterator($this->pasta, FilesystemIterator::SKIP_DOTS);
+        $itens = new RecursiveIteratorIterator($diretorio);
 
         foreach ($itens as $item) {
             if (! $item->isFile() || strtolower($item->getExtension()) !== 'sql') {
@@ -40,7 +41,11 @@ final class CatalogoDeMigracoes
             $achadas[] = new Migracao($caminho, self::checksum($conteudo), self::semSql($conteudo));
         }
 
-        usort($achadas, static fn (Migracao $a, Migracao $b): int => [basename($a->caminho), $a->caminho] <=> [basename($b->caminho), $b->caminho]);
+        usort(
+            $achadas,
+            static fn (Migracao $a, Migracao $b): int => [basename($a->caminho), $a->caminho]
+                <=> [basename($b->caminho), $b->caminho]
+        );
 
         return $achadas;
     }

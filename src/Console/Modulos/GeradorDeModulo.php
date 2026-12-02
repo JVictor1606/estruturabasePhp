@@ -45,7 +45,8 @@ final class GeradorDeModulo
 
         $arquivos = [];
         foreach ($this->arquivosDoModelo() as $modelo) {
-            $arquivos[strtr($modelo, $trocas)] = strtr((string) file_get_contents($this->raiz . '/' . $modelo), $trocas);
+            $conteudoDoModelo = (string) file_get_contents($this->raiz . '/' . $modelo);
+            $arquivos[strtr($modelo, $trocas)] = strtr($conteudoDoModelo, $trocas);
         }
 
         $migracao = $comTabela ? $this->migracao($nome, $snake) : null;
@@ -91,7 +92,9 @@ final class GeradorDeModulo
             throw new InvalidArgumentException('"Exemplo" é o modelo usado pelo gerador. Escolha outro nome.');
         }
         if (preg_match('/^[A-Z][a-z0-9]+(?:[A-Z][a-z0-9]+)*$/', $nome) !== 1) {
-            throw new InvalidArgumentException("Nome inválido: \"{$nome}\". Use PascalCase, só letras e números (ex.: Produto, ControleDeEstoque).");
+            throw new InvalidArgumentException(
+                "Nome inválido: \"{$nome}\". Use PascalCase, só letras e números (ex.: Produto, ControleDeEstoque)."
+            );
         }
     }
 
@@ -129,7 +132,8 @@ SQL;
 
         if ($existentes !== []) {
             throw new RuntimeException(
-                "O módulo não foi criado porque estes arquivos já existem (não sobrescrevo nada):\n  - " . implode("\n  - ", $existentes)
+                "O módulo não foi criado porque estes arquivos já existem (não sobrescrevo nada):\n  - "
+                . implode("\n  - ", $existentes)
             );
         }
     }

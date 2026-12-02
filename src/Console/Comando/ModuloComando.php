@@ -24,7 +24,9 @@ final class ModuloComando implements IComando
     public function executar(array $argumentos, array $opcoes): int
     {
         if ($argumentos === []) {
-            throw new InvalidArgumentException('Uso: php bin/sgc.php modulo <Nome> [--com-tabela] [--dry-run]   (ex.: modulo Produto)');
+            throw new InvalidArgumentException(
+                'Uso: php bin/sgc.php modulo <Nome> [--com-tabela] [--dry-run]   (ex.: modulo Produto)'
+            );
         }
 
         $simular = isset($opcoes['dry-run']) || isset($opcoes['simular']);
@@ -39,9 +41,13 @@ final class ModuloComando implements IComando
         $this->saida->escrever('Falta combinar à mão (pontos compartilhados):');
         $this->saida->escrever('  - Menu lateral: src/Shared/Views/Shared/sidebar.php e SharedController::getSidebar');
         if (! isset($opcoes['com-tabela'])) {
-            $this->saida->escrever('  - A tabela do módulo (rode de novo com --com-tabela ou crie uma migration: migration:novo)');
+            $this->saida->escrever(
+                '  - A tabela do módulo (rode de novo com --com-tabela ou crie uma migration: migration:novo)'
+            );
         }
-        $this->saida->escrever('  - Troque os campos de exemplo (titulo, descricao) pelos do seu domínio: procure os TODO.');
+        $this->saida->escrever(
+            '  - Troque os campos de exemplo (titulo, descricao) pelos do seu domínio: procure os TODO.'
+        );
 
         return 0;
     }

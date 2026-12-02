@@ -51,7 +51,8 @@ class HttpEmailSender implements IEmailSender
 
         // Conectou, mas o provedor recusou (chave inválida, limite, erro dele): não pode contar como enviado.
         if ($status >= 400) {
-            Logger::error(sprintf('Serviço de email respondeu HTTP %d: %s', $status, $this->corpoParaLog((string) $retorno)));
+            $corpo = $this->corpoParaLog((string) $retorno);
+            Logger::error(sprintf('Serviço de email respondeu HTTP %d: %s', $status, $corpo));
             throw new RuntimeException('O serviço de email recusou o envio.');
         }
     }

@@ -71,7 +71,8 @@ final class RegistroEmArquivoDeMigracoes implements IRegistroDeMigracoes
             throw new RuntimeException("Não consegui criar a pasta do registro de migrations: {$pasta}");
         }
 
-        $json = json_encode($aplicadas, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+        $opcoes = JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR;
+        $json = json_encode($aplicadas, $opcoes);
         if (file_put_contents($this->arquivo, $json . "\n", LOCK_EX) === false) {
             throw new RuntimeException("Não consegui gravar o registro de migrations: {$this->arquivo}");
         }

@@ -19,7 +19,8 @@ use Throwable;
  */
 final class ErrorHandler
 {
-    private const NIVEIS_DE_AVISO = E_WARNING | E_NOTICE | E_USER_WARNING | E_USER_NOTICE | E_DEPRECATED | E_USER_DEPRECATED;
+    private const NIVEIS_DE_AVISO = E_WARNING | E_NOTICE | E_USER_WARNING | E_USER_NOTICE
+        | E_DEPRECATED | E_USER_DEPRECATED;
     private const NIVEIS_FATAIS = [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR];
 
     public static function registrar(): void
@@ -59,7 +60,13 @@ final class ErrorHandler
             return false;
         }
 
-        Logger::warning(sprintf('Aviso do PHP (nível %d): %s em %s:%d', $nivel, $mensagem, self::relativo($arquivo), $linha));
+        Logger::warning(sprintf(
+            'Aviso do PHP (nível %d): %s em %s:%d',
+            $nivel,
+            $mensagem,
+            self::relativo($arquivo),
+            $linha
+        ));
 
         return false;
     }
@@ -71,7 +78,12 @@ final class ErrorHandler
             return;
         }
 
-        Logger::error(sprintf('Erro fatal do PHP: %s em %s:%d', $erro['message'], self::relativo($erro['file']), $erro['line']));
+        Logger::error(sprintf(
+            'Erro fatal do PHP: %s em %s:%d',
+            $erro['message'],
+            self::relativo($erro['file']),
+            $erro['line']
+        ));
     }
 
     private static function relativo(string $caminho): string

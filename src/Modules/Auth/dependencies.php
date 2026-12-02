@@ -22,7 +22,9 @@ use Src\Modules\Usuarios\Domain\IUserRepository;
 // EMAIL_DRIVER=arquivo grava os e-mails em EMAIL_ARQUIVO (dev/testes). Qualquer outro valor envia de verdade.
 Container::set(IEmailSender::class, static function () {
     if (($_ENV['EMAIL_DRIVER'] ?? 'http') === 'arquivo') {
-        return new ArquivoEmailSender($_ENV['EMAIL_ARQUIVO'] ?? sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'emails-dev.jsonl');
+        $padrao = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'emails-dev.jsonl';
+
+        return new ArquivoEmailSender($_ENV['EMAIL_ARQUIVO'] ?? $padrao);
     }
 
     return new HttpEmailSender();

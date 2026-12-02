@@ -35,7 +35,8 @@ final class MariadbGerarComando implements IComando
 
     public function executar(array $argumentos, array $opcoes): int
     {
-        $pastaDeSaida = $this->limpar(is_string($opcoes['saida'] ?? null) ? (string) $opcoes['saida'] : self::SAIDA_PADRAO);
+        $opcao = $opcoes['saida'] ?? null;
+        $pastaDeSaida = $this->limpar(is_string($opcao) ? $opcao : self::SAIDA_PADRAO);
         $origens = isset($argumentos[0]) ? [$this->validarOrigem($argumentos[0])] : $this->todasAsOrigens();
 
         // Confere TUDO antes de gravar qualquer coisa: nunca pode cair em cima de um original.
@@ -56,7 +57,9 @@ final class MariadbGerarComando implements IComando
         }
 
         $this->saida->escrever();
-        $this->saida->escrever(count($pares) . " arquivo(s) gerado(s) em {$pastaDeSaida}. Os originais não foram alterados.");
+        $this->saida->escrever(
+            count($pares) . " arquivo(s) gerado(s) em {$pastaDeSaida}. Os originais não foram alterados."
+        );
         $this->saida->escrever('Revise a cópia antes de rodar no MariaDB do servidor.');
 
         return 0;
@@ -105,10 +108,12 @@ final class MariadbGerarComando implements IComando
         $pasta = $this->raiz . '/' . self::PASTA_DO_BANCO . '/Migrations';
         if (is_dir($pasta)) {
             $achadas = [];
-            $itens = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($pasta, FilesystemIterator::SKIP_DOTS));
+            $diretorio = new RecursiveDirectoryIterator($pasta, FilesystemIterator::SKIP_DOTS);
+            $itens = new RecursiveIteratorIterator($diretorio);
             foreach ($itens as $item) {
                 if ($item->isFile() && strtolower($item->getExtension()) === 'sql') {
-                    $relativo = substr(str_replace('\\', '/', $item->getPathname()), strlen(str_replace('\\', '/', $pasta)) + 1);
+                    $caminhoCompleto = str_replace('\\', '/', $item->getPathname());
+                    $relativo = substr($caminhoCompleto, strlen(str_replace('\\', '/', $pasta)) + 1);
                     $achadas[] = self::PASTA_DO_BANCO . '/Migrations/' . $relativo;
                 }
             }
@@ -131,7 +136,9 @@ final class MariadbGerarComando implements IComando
             throw new InvalidArgumentException("\"{$caminho}\" não é um arquivo .sql.");
         }
         if (! str_starts_with($caminho, self::PASTA_DO_BANCO . '/')) {
-            throw new InvalidArgumentException('Só converto arquivos de ' . self::PASTA_DO_BANCO . '/ (base.sql e Migrations).');
+            throw new InvalidArgumentException(
+                'Só converto arquivos de ' . self::PASTA_DO_BANCO . '/ (base.sql e Migrations).'
+            );
         }
         if (! is_file($this->raiz . '/' . $caminho)) {
             throw new InvalidArgumentException("Arquivo não encontrado: {$caminho}");
@@ -144,7 +151,9 @@ final class MariadbGerarComando implements IComando
     private function limpar(string $caminho): string
     {
         $caminho = trim(str_replace('\\', '/', $caminho), '/');
-        if ($caminho === '' || preg_match('~(^|/)\.\.(/|$)~', $caminho) === 1 || preg_match('~^[A-Za-z]:~', $caminho) === 1) {
+        $subindoPasta = preg_match('~(^|/)\.\.(/|$)~', $caminho) === 1;
+        $caminhoAbsoluto = preg_match('~^[A-Za-z]:~', $caminho) === 1;
+        if ($caminho === '' || $subindoPasta || $caminhoAbsoluto) {
             throw new InvalidArgumentException("Caminho inválido: \"{$caminho}\". Use um caminho dentro do projeto.");
         }
 

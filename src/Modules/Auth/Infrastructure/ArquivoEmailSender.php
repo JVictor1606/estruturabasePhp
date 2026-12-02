@@ -18,7 +18,8 @@ class ArquivoEmailSender implements IEmailSender
 
     public function send(string $destinatario, string $assunto, string $corpoHtml): void
     {
-        $linha = json_encode(['para' => $destinatario, 'assunto' => $assunto, 'corpo' => $corpoHtml], JSON_UNESCAPED_UNICODE);
+        $dados = ['para' => $destinatario, 'assunto' => $assunto, 'corpo' => $corpoHtml];
+        $linha = json_encode($dados, JSON_UNESCAPED_UNICODE);
 
         if ($linha === false || file_put_contents($this->arquivo, $linha . PHP_EOL, FILE_APPEND | LOCK_EX) === false) {
             throw new RuntimeException('Não foi possível gravar o e-mail no arquivo de desenvolvimento.');

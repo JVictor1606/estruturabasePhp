@@ -50,7 +50,10 @@ final class MigrationMarcarComando implements IComando
             foreach ($alvos as $alvo) {
                 $this->saida->escrever('  - ' . $alvo->caminho);
             }
-            $this->saida->escrever('Isto só anota no registro local; não roda o SQL e não mexe no banco. Rode de novo com --sim para confirmar.');
+            $this->saida->escrever(
+                'Isto só anota no registro local; não roda o SQL e não mexe no banco. '
+                . 'Rode de novo com --sim para confirmar.'
+            );
 
             return 1;
         }
@@ -77,10 +80,16 @@ final class MigrationMarcarComando implements IComando
             $itens = AnaliseDeMigracoes::analisar($todas, $aplicadas);
             $pendentes = array_map(
                 static fn ($i): string => $i->caminho,
-                array_filter($itens, static fn ($i): bool => $i->situacao === AnaliseDeMigracoes::PENDENTE && ! $i->vazia)
+                array_filter(
+                    $itens,
+                    static fn ($i): bool => $i->situacao === AnaliseDeMigracoes::PENDENTE && ! $i->vazia
+                )
             );
 
-            return array_values(array_filter($todas, static fn (Migracao $m): bool => in_array($m->caminho, $pendentes, true)));
+            return array_values(array_filter(
+                $todas,
+                static fn (Migracao $m): bool => in_array($m->caminho, $pendentes, true)
+            ));
         }
 
         if ($argumentos === []) {
@@ -97,10 +106,14 @@ final class MigrationMarcarComando implements IComando
         }
 
         if ($migracao === null) {
-            throw new InvalidArgumentException("Migration não encontrada: {$caminho}. Veja a lista com migration:status.");
+            throw new InvalidArgumentException(
+                "Migration não encontrada: {$caminho}. Veja a lista com migration:status."
+            );
         }
         if ($migracao->vazia) {
-            throw new InvalidArgumentException("A migration {$caminho} está vazia (só comentários). Escreva o SQL antes de registrar.");
+            throw new InvalidArgumentException(
+                "A migration {$caminho} está vazia (só comentários). Escreva o SQL antes de registrar."
+            );
         }
         if (isset($aplicadas[$migracao->caminho])) {
             $this->saida->escrever("A migration {$caminho} já está registrada. Nada a fazer.");
@@ -115,6 +128,10 @@ final class MigrationMarcarComando implements IComando
     {
         $caminho = str_replace('\\', '/', $caminho);
 
-        return str_starts_with($caminho, self::PREFIXO_DA_PASTA) ? substr($caminho, strlen(self::PREFIXO_DA_PASTA)) : $caminho;
+        if (str_starts_with($caminho, self::PREFIXO_DA_PASTA)) {
+            return substr($caminho, strlen(self::PREFIXO_DA_PASTA));
+        }
+
+        return $caminho;
     }
 }

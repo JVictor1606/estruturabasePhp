@@ -39,7 +39,8 @@ final class BaseGerarComando implements IComando
 
     public function executar(array $argumentos, array $opcoes): int
     {
-        $saida = $this->validarSaida(is_string($opcoes['saida'] ?? null) ? (string) $opcoes['saida'] : self::SAIDA_PADRAO);
+        $opcao = $opcoes['saida'] ?? null;
+        $saida = $this->validarSaida(is_string($opcao) ? $opcao : self::SAIDA_PADRAO);
         $this->recusarSeNaoForGerado($saida);
 
         $base = $this->lerBase();
@@ -47,7 +48,8 @@ final class BaseGerarComando implements IComando
 
         $cabecalho = [
             self::MARCA_DE_GERADO . ' em ' . ($this->agora)()->format('Y-m-d H:i:s'),
-            '-- Banco completo: base.sql + ' . count($pedacos) . ' migration(s). NÃO EDITE: altere o base.sql ou as migrations e gere de novo.',
+            '-- Banco completo: base.sql + ' . count($pedacos) . ' migration(s). '
+                . 'NÃO EDITE: altere o base.sql ou as migrations e gere de novo.',
             '-- ----------------------------------------------------------------------------',
         ];
 
@@ -63,7 +65,10 @@ final class BaseGerarComando implements IComando
         }
         $this->saida->escrever('base.sql + ' . count($pedacos) . " migration(s) → {$saida}");
         $this->avisarDoQueORecursoFaz($base);
-        $this->saida->escrever('O base.sql e as migrations não foram alterados. Para o MariaDB, converta o resultado: mariadb:gerar ' . $saida);
+        $this->saida->escrever(
+            'O base.sql e as migrations não foram alterados. '
+            . 'Para o MariaDB, converta o resultado: mariadb:gerar ' . $saida
+        );
 
         return 0;
     }
@@ -136,7 +141,8 @@ final class BaseGerarComando implements IComando
         $minusculo = strtolower($limpo);
         if ($minusculo === self::BASE || str_starts_with($minusculo, strtolower(self::PASTA_DE_MIGRATIONS) . '/')) {
             throw new InvalidArgumentException(
-                "A saída \"{$limpo}\" sobrescreveria um original (base.sql ou migration). Use outro, ex.: --saida=" . self::SAIDA_PADRAO
+                "A saída \"{$limpo}\" sobrescreveria um original (base.sql ou migration). "
+                . 'Use outro, ex.: --saida=' . self::SAIDA_PADRAO
             );
         }
 
@@ -153,7 +159,8 @@ final class BaseGerarComando implements IComando
         $inicio = (string) file_get_contents($arquivo, false, null, 0, strlen(self::MARCA_DE_GERADO));
         if ($inicio !== self::MARCA_DE_GERADO) {
             throw new InvalidArgumentException(
-                "\"{$saida}\" já existe e não foi gerado por este comando; não vou sobrescrevê-lo. Apague-o ou use --saida=..."
+                "\"{$saida}\" já existe e não foi gerado por este comando; não vou sobrescrevê-lo. "
+                . 'Apague-o ou use --saida=...'
             );
         }
     }
