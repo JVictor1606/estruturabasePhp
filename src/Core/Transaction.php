@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace Src\Core;
@@ -17,7 +18,7 @@ class Transaction
 
     public static function rollback(): void
     {
-        if( self::$conn) {
+        if (self::$conn) {
             self::$conn->rollBack();
             self::$conn = null;
         }

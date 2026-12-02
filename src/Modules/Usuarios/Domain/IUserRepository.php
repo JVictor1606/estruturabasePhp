@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Src\Modules\Usuarios\Domain;
 
-
 interface IUserRepository
 {
     public function createUser(User $newUser): User;

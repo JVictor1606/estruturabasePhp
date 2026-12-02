@@ -30,6 +30,5 @@ class Csrf
             Toast::error('Erro no envio do formulário. Por favor, tente novamente.');
             Url::redirect('/');
         }
-
     }
 }

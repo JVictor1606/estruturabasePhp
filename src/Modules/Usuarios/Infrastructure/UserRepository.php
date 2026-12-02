@@ -68,7 +68,7 @@ class UserRepository implements IUserRepository
         $stmt = $this->conn->prepare($sql);
         $stmt->bindValue(':id', $id, PDO::PARAM_STR);
         $stmt->execute();
-        
+
         return $stmt->rowCount() > 0;
     }
 

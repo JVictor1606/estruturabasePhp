@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Src\Modules\Exemplo\Domain;
 
-
 // TODO: renomeie para o seu domínio (ex: IProdutoRepository, IClienteRepository)
 interface IExemploRepository
 {

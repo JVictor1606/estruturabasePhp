@@ -43,8 +43,16 @@ final class MigrationStatusComando implements IComando
             $contagem[$item->situacao] = ($contagem[$item->situacao] ?? 0) + 1;
             $this->saida->escrever(match ($item->situacao) {
                 AnaliseDeMigracoes::APLICADA => sprintf('  [OK]       %s   aplicada em %s', $item->caminho, $item->executadaEm),
-                AnaliseDeMigracoes::PENDENTE => sprintf('  [FALTA]    %s   pendente%s', $item->caminho, $item->vazia ? ' (arquivo vazio: ainda sem SQL)' : ''),
-                AnaliseDeMigracoes::ALTERADA => sprintf('  [ALTERADA] %s   editada depois de aplicada em %s: não edite, crie outra', $item->caminho, $item->executadaEm),
+                AnaliseDeMigracoes::PENDENTE => sprintf(
+                    '  [FALTA]    %s   pendente%s',
+                    $item->caminho,
+                    $item->vazia ? ' (arquivo vazio: ainda sem SQL)' : ''
+                ),
+                AnaliseDeMigracoes::ALTERADA => sprintf(
+                    '  [ALTERADA] %s   editada depois de aplicada em %s: não edite, crie outra',
+                    $item->caminho,
+                    $item->executadaEm
+                ),
                 default => sprintf('  [SUMIU]    %s   registrada no banco, mas o arquivo não existe mais', $item->caminho),
             });
         }

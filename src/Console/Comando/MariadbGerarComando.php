@@ -43,7 +43,10 @@ final class MariadbGerarComando implements IComando
         foreach ($origens as $origem) {
             $destino = $pastaDeSaida . '/' . substr($origem, strlen(self::PASTA_DO_BANCO) + 1);
             if ($destino === $origem) {
-                throw new InvalidArgumentException("A pasta de saída \"{$pastaDeSaida}\" sobrescreveria o original {$origem}. Use outra (ex.: --saida=src/database/mariadb).");
+                throw new InvalidArgumentException(
+                    "A pasta de saída \"{$pastaDeSaida}\" sobrescreveria o original {$origem}. "
+                    . 'Use outra (ex.: --saida=src/database/mariadb).'
+                );
             }
             $pares[] = [$origem, $destino];
         }
@@ -105,7 +108,8 @@ final class MariadbGerarComando implements IComando
             $itens = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($pasta, FilesystemIterator::SKIP_DOTS));
             foreach ($itens as $item) {
                 if ($item->isFile() && strtolower($item->getExtension()) === 'sql') {
-                    $achadas[] = self::PASTA_DO_BANCO . '/Migrations/' . substr(str_replace('\\', '/', $item->getPathname()), strlen(str_replace('\\', '/', $pasta)) + 1);
+                    $relativo = substr(str_replace('\\', '/', $item->getPathname()), strlen(str_replace('\\', '/', $pasta)) + 1);
+                    $achadas[] = self::PASTA_DO_BANCO . '/Migrations/' . $relativo;
                 }
             }
             sort($achadas);

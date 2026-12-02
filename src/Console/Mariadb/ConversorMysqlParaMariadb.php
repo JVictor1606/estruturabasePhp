@@ -38,7 +38,8 @@ final class ConversorMysqlParaMariadb
                 $trocas["{$antigo} → {$novo}"] = ($trocas["{$antigo} → {$novo}"] ?? 0) + 1;
 
                 if ($aproximacao) {
-                    $avisos["{$antigo}"] = "{$antigo} foi trocada por {$novo}, que é só uma aproximação: confira a ordenação e as comparações de texto.";
+                    $avisos["{$antigo}"] = "{$antigo} foi trocada por {$novo}, que é só uma aproximação: "
+                        . 'confira a ordenação e as comparações de texto.';
                 }
 
                 return $achado[1] . $novo;

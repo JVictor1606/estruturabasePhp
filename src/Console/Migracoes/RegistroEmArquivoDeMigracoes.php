@@ -54,7 +54,10 @@ final class RegistroEmArquivoDeMigracoes implements IRegistroDeMigracoes
 
         $dados = json_decode((string) file_get_contents($this->arquivo), true);
         if (! is_array($dados)) {
-            throw new RuntimeException("O registro de migrations está corrompido ({$this->arquivo}). Corrija o arquivo ou apague-o e registre de novo.");
+            throw new RuntimeException(
+                "O registro de migrations está corrompido ({$this->arquivo}). "
+                . 'Corrija o arquivo ou apague-o e registre de novo.'
+            );
         }
 
         return $dados;

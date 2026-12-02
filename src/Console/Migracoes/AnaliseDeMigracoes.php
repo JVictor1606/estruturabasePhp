@@ -26,7 +26,12 @@ final class AnaliseDeMigracoes
 
             $itens[] = match (true) {
                 $registro === null => new ItemDeMigracao($arquivo->caminho, self::PENDENTE, null, $arquivo->vazia),
-                $registro['checksum'] !== $arquivo->checksum => new ItemDeMigracao($arquivo->caminho, self::ALTERADA, $registro['executada_em'], $arquivo->vazia),
+                $registro['checksum'] !== $arquivo->checksum => new ItemDeMigracao(
+                    $arquivo->caminho,
+                    self::ALTERADA,
+                    $registro['executada_em'],
+                    $arquivo->vazia
+                ),
                 default => new ItemDeMigracao($arquivo->caminho, self::APLICADA, $registro['executada_em'], $arquivo->vazia),
             };
         }
