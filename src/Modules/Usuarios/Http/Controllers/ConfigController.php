@@ -61,7 +61,7 @@ class ConfigController extends SharedController
             Url::redirect('/configuracoes');
         } catch (\Exception $e) {
             Toast::error('Ocorreu um erro inesperado. Tente novamente.');
-            Logger::error('Erro ao atualizar senha: ' . $e->getMessage());
+            Logger::exception($e, 'Config: atualizar senha');
             Url::redirect('/configuracoes');
         }
     }

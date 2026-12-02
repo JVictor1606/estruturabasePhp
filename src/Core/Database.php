@@ -40,8 +40,8 @@ class Database
                 ]
             );
         } catch (\Throwable $error) {
-            Logger::error('Erro ao conectar ao banco de dados: ' . $error->getMessage());
-            throw new RuntimeException('Erro ao conectar ao banco de dados');
+            Logger::exception($error, 'Conexão com o banco de dados');
+            throw new RuntimeException('Erro ao conectar ao banco de dados', 0, $error);
         }
 
         return $this->conexao;

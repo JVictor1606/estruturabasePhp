@@ -31,7 +31,8 @@ class AdminController extends SharedController
 
         try {
             $users = $this->userService->getAllUsers();
-        } catch (\Exception) {
+        } catch (\Exception $e) {
+            Logger::exception($e, 'Admin: listar usuários');
             Url::redirect('/');
         }
 
@@ -66,7 +67,7 @@ class AdminController extends SharedController
             Toast::error($exception->getMessage());
             Url::redirect('/admin');
         } catch (\Exception $e) {
-            Logger::error('Erro ao buscar usuário: ' . $e->getMessage());
+            Logger::exception($e, 'Admin: abrir edição do usuário');
             Toast::error('Ocorreu um erro inesperado.');
             Url::redirect('/admin');
         }
@@ -95,7 +96,7 @@ class AdminController extends SharedController
             Toast::error($e->getMessage());
             Url::redirect('/admin/novo');
         } catch (\Exception $e) {
-            Logger::error('Erro ao criar usuário: ' . $e->getMessage());
+            Logger::exception($e, 'Admin: criar usuário');
             Toast::error('Ocorreu um erro inesperado.');
             Url::redirect('/admin');
         }
@@ -115,7 +116,7 @@ class AdminController extends SharedController
             Toast::error($e->getMessage());
             Url::redirect($id ? "/admin/editar/{$id}" : '/admin/novo');
         } catch (\Exception $e) {
-            Logger::error('Erro ao atualizar usuário: ' . $e->getMessage());
+            Logger::exception($e, 'Admin: atualizar usuário');
             Toast::error('Ocorreu um erro inesperado.');
             Url::redirect('/admin');
         }
@@ -131,7 +132,7 @@ class AdminController extends SharedController
         } catch (UsuarioException $e) {
             Toast::error($e->getMessage());
         } catch (\Exception $e) {
-            Logger::error('Erro ao deletar usuário: ' . $e->getMessage());
+            Logger::exception($e, 'Admin: deletar usuário');
             Toast::error('Ocorreu um erro inesperado.');
         }
 
@@ -148,7 +149,7 @@ class AdminController extends SharedController
             Toast::error($e->getMessage());
             Url::redirect('/admin');
         } catch (\Exception $e) {
-            Logger::error('Erro ao buscar usuário: ' . $e->getMessage());
+            Logger::exception($e, 'Admin: detalhes do usuário');
             Toast::error('Ocorreu um erro inesperado.');
             Url::redirect('/admin');
         }

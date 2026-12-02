@@ -6,6 +6,7 @@ namespace Src\Modules\Auth\Http\Controllers;
 
 use Exception;
 use Src\Core\Auth;
+use Src\Core\Logger;
 use Src\Core\RateLimiting;
 use Src\Modules\Auth\Http\Requests\LoginRequest;
 use Src\Modules\Auth\Http\Requests\RedefinirSenhaFormRequest;
@@ -84,6 +85,7 @@ class LoginController extends SharedController
             $_SESSION['old_input'] = ['email' => $data['email']];
             Url::redirect('/');
         } catch (Exception $e) {
+            Logger::exception($e, 'Login: autenticar');
             Toast::error('Ocorreu um erro inesperado. Tente novamente mais tarde.');
             Url::redirect('/');
         }
@@ -133,7 +135,8 @@ class LoginController extends SharedController
 
         try {
             $this->recuperacaoSenhaService->solicitarCodigoRecuperacao($email);
-        } catch (Exception) {
+        } catch (Exception $e) {
+            Logger::exception($e, 'Recuperação de senha: enviar código');
             Toast::error('Erro ao enviar o código. Tente novamente.');
             Url::redirect('/esqueci-senha');
         }

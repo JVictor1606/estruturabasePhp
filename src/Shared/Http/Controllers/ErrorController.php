@@ -20,4 +20,17 @@ class ErrorController extends SharedController
             'bodyClass' => 'error-404',
         ]);
     }
+
+    /** Página mostrada quando uma exceção não foi tratada. Nada técnico aparece: a causa fica só no log. */
+    public static function serverError(): string
+    {
+        $content = View::render('Errors/500', [
+            'baseUrl' => Url::path('/'),
+        ]);
+
+        return parent::getPage('500 - Erro inesperado', $content, [
+            'showSidebar' => false,
+            'bodyClass' => 'error-500',
+        ]);
+    }
 }

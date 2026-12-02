@@ -190,6 +190,16 @@ Regras:
 - Ao mexer em `composer.json`, rode `composer audit`.
 - Nenhuma dessas regras vale só no código: cada uma tem teste (`--group seguranca`). Teste novo de segurança deve ser visto **falhando** antes de passar.
 
+### Logs e erros
+
+- **Erro técnico nunca vai para o usuário**: só para o log (`logs/app.log`, fora do Git). O usuário vê mensagem genérica; a causa (classe, mensagem, `arquivo:linha`, causas encadeadas, rota e código da requisição) fica no log.
+- `catch` que trata uma falha inesperada **sempre** chama `Logger::exception($e, 'Modulo: o que estava fazendo')` antes de mostrar a mensagem genérica. `catch` que engole erro sem log é bug.
+- O que nenhum controller tratou cai em `Core/ErrorHandler` (registrado no `public/index.php`): exceção → log + página 500 genérica; aviso/notice do PHP → log como WARNING; erro fatal → log no encerramento.
+- Ler o log: `grep ERROR logs/app.log`; o trecho `{req=ab12cd34 POST /rota}` agrupa todas as linhas de uma mesma requisição.
+- `display_errors` é do `php.ini`: ligado no desenvolvimento, **desligado no servidor** (a aplicação não o força).
+- Nunca grave no log senha, token, código de recuperação nem e-mail de usuário. Quebras de linha na mensagem são trocadas por espaço (evita forjar linhas).
+- Mensagens de exceção **de domínio** (`UsuarioException`, `ExemploException`) são texto pensado para o usuário e podem ir para a tela; exceção técnica (`PDOException`, `RuntimeException`) nunca.
+
 ## 8. Testes
 
 ```
