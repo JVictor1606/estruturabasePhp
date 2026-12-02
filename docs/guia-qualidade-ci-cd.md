@@ -157,7 +157,7 @@ Seguir um padrão faz com que qualquer pessoa do time consiga ler o código de o
 vendor/bin/phpcs --standard=phpcs.xml
 
 # Verificar um arquivo específico
-vendor/bin/phpcs --standard=phpcs.xml src/App/Models/User.php
+vendor/bin/phpcs --standard=phpcs.xml src/Modules/Usuarios/Domain/User.php
 
 # Ver o relatório completo com cores
 vendor/bin/phpcs --standard=phpcs.xml --report=full --colors
@@ -172,7 +172,7 @@ O **phpcbf** (PHP Code Beautifier and Fixer) corrige automaticamente a maioria d
 vendor/bin/phpcbf --standard=phpcs.xml
 
 # Corrigir um arquivo específico
-vendor/bin/phpcbf --standard=phpcs.xml src/App/Models/User.php
+vendor/bin/phpcbf --standard=phpcs.xml src/Modules/Usuarios/Domain/User.php
 ```
 
 > **Atenção:** nem tudo é corrigível automaticamente. Erros de lógica ou estrutura precisam ser corrigidos manualmente.
@@ -196,8 +196,9 @@ Localizado na raiz do projeto, configura o comportamento do phpcs:
     <!-- Limite de tamanho de linha: aviso em 120, erro em 150 -->
     <!-- Views HTML são excluídas porque têm atributos longos inevitáveis -->
     <rule ref="Generic.Files.LineLength">
-        <exclude-pattern>src/views/*</exclude-pattern>
-        <exclude-pattern>src/App/Utils/EmailSend.php</exclude-pattern>
+        <exclude-pattern>src/Modules/*/Views/*</exclude-pattern>
+        <exclude-pattern>src/Shared/Views/*</exclude-pattern>
+        <exclude-pattern>src/Modules/Auth/Infrastructure/EmailTemplates/*</exclude-pattern>
     </rule>
 
     <!-- Proíbe funções de debug no código -->
@@ -238,10 +239,10 @@ $user = $this->userService->getUserById($id); // $id é string aqui
 vendor/bin/phpstan analyse --configuration=phpstan.neon
 
 # Rodar sem barra de progresso (mais limpo)
-vendor/bin/phpstan analyse --configuration=phpstan.neon --no-progress
+vendor/bin/phpstan analyse --memory-limit=1G --configuration=phpstan.neon --no-progress
 
 # Ver erros de um arquivo específico
-vendor/bin/phpstan analyse src/App/Http/Controllers/AdminController.php --level=5
+vendor/bin/phpstan analyse src/Modules/Usuarios/Http/Controllers/AdminController.php --level=5
 ```
 
 ### O arquivo phpstan.neon
@@ -250,11 +251,19 @@ vendor/bin/phpstan analyse src/App/Http/Controllers/AdminController.php --level=
 parameters:
     level: 5          # Nível de rigor (0 = mínimo, 10 = máximo)
     paths:
-        - src/App     # Analisa apenas App e Core
         - src/Core
+        - src/Modules   # Cada módulo: Domain, Services, Infrastructure, Http
+        - src/Shared
+        - src/Console
     excludePaths:
-        - src/views   # Views têm variáveis injetadas via extract() — falsos positivos
-        - src/routes  # Arquivos de rota têm variáveis do contexto do router
+        - src/Modules/*/Views/*        # Views têm variáveis injetadas via extract() — falsos positivos
+        - src/Modules/*/routes.php     # Arquivos de rota têm variáveis do contexto do router
+        - src/Modules/*/dependencies.php
+        - src/Shared/Views/*
+        - src/Shared/dependencies.php
+        - src/bootstrap.php
+        - src/routes.php
+        - src/database/*
 ```
 
 **Por que level 5?** O PHPStan tem 11 níveis (0–10). Level 5 é um bom equilíbrio — pega erros reais de tipo sem ser excessivamente rigoroso sobre anotações de docblock. O time pode aumentar o nível gradualmente.
@@ -293,7 +302,7 @@ Localizado na raiz do projeto, configura regras que são excluídas por serem mu
 - **ForbiddenNormalClasses** — exigiria que todas as 30+ classes fossem `final` ou `abstract`. Isso é uma boa prática em sistemas grandes, mas muito invasivo para um projeto em crescimento.
 - **ForbiddenTraits** — o arquivo `Validations.php` usa traits intencionalmente para organizar as regras de validação.
 - **DisallowShortTernaryOperator** — o operador `?:` é válido e legível em PHP.
-- O diretório `src/views` é excluído da análise porque são templates HTML misturados com PHP.
+- As pastas `Views` (de cada módulo e a `Shared`) são excluídas da análise porque são templates HTML misturados com PHP.
 
 ---
 
@@ -449,7 +458,7 @@ php:stan:
   allow_failure: true
 ```
 
-**O que faz:** Roda o PHPStan com o nível 5 nos diretórios `src/App` e `src/Core`, conforme configurado em `phpstan.neon`.
+**O que faz:** Roda o PHPStan com o nível 5 em `src/Core`, `src/Modules`, `src/Shared` e `src/Console`, conforme configurado em `phpstan.neon`. O código maior pede `--memory-limit=1G` (o padrão de 128 MB estoura).
 
 **Artifacts:** Gera um `phpstan-report.json` no formato Code Quality do GitLab — os erros aparecem diretamente nas linhas do diff do MR, facilitando a revisão.
 
@@ -491,7 +500,7 @@ Preencher o template direto agiliza o code review e documenta decisões que não
    git checkout -b feat/minha-funcionalidade
 
 2. Desenvolver e adicionar arquivos
-   git add src/App/...
+   git add src/Modules/...
 
 3. Commitar (hooks rodam automaticamente)
    git commit -m "feat(modulo): descrição"
@@ -551,7 +560,8 @@ Crie `phpcs.xml` na raiz do projeto:
             <property name="absoluteLineLimit" value="150"/>
         </properties>
         <!-- Excluir views/templates HTML do limite de linha -->
-        <exclude-pattern>src/views/*</exclude-pattern>
+        <exclude-pattern>src/Modules/*/Views/*</exclude-pattern>
+        <exclude-pattern>src/Shared/Views/*</exclude-pattern>
     </rule>
 </ruleset>
 ```
@@ -569,16 +579,24 @@ Crie `phpstan.neon` na raiz:
 parameters:
     level: 5
     paths:
-        - src/App
         - src/Core
+        - src/Modules
+        - src/Shared
+        - src/Console
     excludePaths:
-        - src/views
-        - src/routes
+        - src/Modules/*/Views/*
+        - src/Modules/*/routes.php
+        - src/Modules/*/dependencies.php
+        - src/Shared/Views/*
+        - src/Shared/dependencies.php
+        - src/bootstrap.php
+        - src/routes.php
+        - src/database/*
 ```
 
 Teste rodando:
 ```bash
-vendor/bin/phpstan analyse --configuration=phpstan.neon --no-progress
+vendor/bin/phpstan analyse --memory-limit=1G --configuration=phpstan.neon --no-progress
 ```
 
 > Comece no level 3 ou 4 se o projeto tiver muito código legado. Vá aumentando o nível gradualmente.

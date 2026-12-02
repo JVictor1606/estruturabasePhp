@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Src\Core;
 
-use Src\App\Utils\Toast;
-use Src\App\Utils\Url;
+use Src\Shared\Support\Toast;
+use Src\Shared\Support\Url;
 
 class Csrf
 {

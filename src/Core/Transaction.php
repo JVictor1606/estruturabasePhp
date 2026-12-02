@@ -4,7 +4,6 @@ declare(strict_types=1);
 namespace Src\Core;
 
 use PDO;
-use Src\Core\Database;
 
 class Transaction
 {

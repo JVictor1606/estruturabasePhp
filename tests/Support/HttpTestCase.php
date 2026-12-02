@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Support;
 
-use Modular\Core\RateLimiting;
+use Src\Core\RateLimiting;
 
 /** Base dos testes ponta a ponta: um servidor por classe de teste, banco *_test limpo por teste. */
 abstract class HttpTestCase extends DatabaseTestCase

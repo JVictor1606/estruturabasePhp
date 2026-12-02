@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Src\Core;
 
-use Src\App\Models\User;
-use Src\App\Utils\Url;
+use Src\Modules\Usuarios\Domain\User;
+use Src\Shared\Support\Url;
 
 class Auth
 {

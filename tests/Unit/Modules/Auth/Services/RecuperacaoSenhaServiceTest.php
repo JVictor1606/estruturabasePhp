@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Modules\Auth\Services;
 
-use Modular\Core\Auth;
-use Modular\Modules\Auth\Services\RecuperacaoSenhaService;
+use Src\Core\Auth;
+use Src\Modules\Auth\Services\RecuperacaoSenhaService;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;

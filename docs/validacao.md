@@ -30,7 +30,7 @@ Request
 
 Inclusa automaticamente em `Request`. Contém todas as regras prontas para uso.
 
-### `src/App/Http/Requests/` — Onde ficam seus Requests
+### `src/Modules/<Modulo>/Http/Requests/` — Onde ficam seus Requests
 
 Cada formulário tem seu próprio Request. Exemplo: `LoginRequest.php`.
 
@@ -38,12 +38,12 @@ Cada formulário tem seu próprio Request. Exemplo: `LoginRequest.php`.
 
 ## Como criar um novo Request
 
-### Passo 1 — Criar o arquivo em `src/App/Http/Requests/`
+### Passo 1 — Criar o arquivo em `src/Modules/<Modulo>/Http/Requests/`
 
 ```php
 <?php
 
-namespace Src\App\Http\Requests;
+namespace Src\Modules\Produto\Http\Requests;
 
 use Src\Core\Request;
 
@@ -238,7 +238,7 @@ $this->govService->criarGovernador($request->validated(), $_FILES['foto'] ?? nul
 Este é o Request usado na tela de login:
 
 ```php
-// src/App/Http/Requests/LoginRequest.php
+// src/Modules/Auth/Http/Requests/LoginRequest.php
 class LoginRequest extends Request
 {
     public function rules(): array
@@ -289,7 +289,7 @@ public function autenticar(): void
 }
 ```
 
-### View (`src/views/Login/index.php`)
+### View (`src/Modules/Auth/Views/Login/index.php`)
 
 ```php
 <!-- Campo e-mail com recuperação de valor e erro -->
@@ -312,7 +312,7 @@ public function autenticar(): void
 
 ---
 
-## Funções Helpers disponíveis (`src/Core/Helpers.php`)
+## Funções Helpers disponíveis (`src/Shared/Support/helpers.php`)
 
 | Função           | Uso | Descrição |
 |------------------|-----|-----------|
@@ -371,7 +371,7 @@ Exceção: `nullable` para tudo se o campo estiver vazio, **sem erro**:
 
 ## Checklist para implementar um novo formulário
 
-- [ ] Criar `src/App/Http/Requests/NomeDoRequest.php`
+- [ ] Criar `src/Modules/<Modulo>/Http/Requests/NomeDoRequest.php`
 - [ ] Definir `rules()` com os campos e regras
 - [ ] Definir `messages()` com mensagens em português
 - [ ] No controller: instanciar o Request com `$_POST` (ou `array_merge($_POST, $_FILES)` para uploads)

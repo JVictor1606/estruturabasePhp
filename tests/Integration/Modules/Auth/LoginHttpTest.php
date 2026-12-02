@@ -192,7 +192,7 @@ final class LoginHttpTest extends HttpTestCase
         $this->tentarLogin($cliente, 'login.desativado@gmail.com', self::SENHA);
         $this->assertSame(200, $cliente->get('/home')->status);
 
-        $user->setStatus(\Modular\Modules\Usuarios\Domain\Status::INATIVO);
+        $user->setStatus(\Src\Modules\Usuarios\Domain\Status::INATIVO);
         $this->repositorio()->updateUser($user);
 
         $this->assertSame('/', $cliente->get('/home')->location());

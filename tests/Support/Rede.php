@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Support;
 
 /**
- * Modular\Core\Validations::email() consulta DNS (checkdnsrr). Testes que usam e-mail
+ * Src\Core\Validations::email() consulta DNS (checkdnsrr). Testes que usam e-mail
  * válido dependem dessa consulta; sem rede eles são pulados em vez de falhar sem explicação.
  */
 final class Rede

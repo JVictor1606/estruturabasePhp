@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Modules\Usuarios\Services;
 
-use Modular\Modules\Usuarios\Domain\UsuarioException;
-use Modular\Modules\Usuarios\Services\UserService;
+use Src\Modules\Usuarios\Domain\UsuarioException;
+use Src\Modules\Usuarios\Services\UserService;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;

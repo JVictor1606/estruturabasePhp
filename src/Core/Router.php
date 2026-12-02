@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Src\Core;
 
-use Src\App\Enums\HttpStatus;
+use Src\Shared\Enums\HttpStatus;
 
 class Router
 {
@@ -52,7 +52,7 @@ class Router
         }
 
         http_response_code(HttpStatus::NOT_FOUND->value);
-        echo \Src\App\Http\Controllers\ErrorController::notFound();
+        echo \Src\Shared\Http\Controllers\ErrorController::notFound();
     }
 
     private function detectBasePath(): string

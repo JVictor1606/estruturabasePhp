@@ -1,9 +1,20 @@
-# Arquitetura do Sistema — Guia para Estagiários
+# Arquitetura do sistema — guia para quem está chegando
 
-## Visão Geral
+## Visão geral
 
-O sistema segue uma arquitetura em camadas inspirada no padrão MVC com separação de responsabilidades.
-Cada camada tem uma responsabilidade única e se comunica apenas com a camada imediatamente abaixo.
+O sistema é um **monolito modular**: um único projeto, uma única aplicação rodando, mas o código é dividido em
+**módulos** (`Auth`, `Usuarios`, `Exemplo`...). Cada módulo cuida de uma responsabilidade de negócio e tem
+dentro de si tudo o que precisa: regras, casos de uso, banco, telas e rotas.
+
+Analogia: um prédio com andares. Cada módulo é um andar com a sua cozinha, o seu banheiro e a sua porta.
+O prédio tem uma só portaria (o `public/index.php`) e encanamento comum (o `Core`). Quem mora num andar não
+mexe no apartamento do outro; se precisar de algo, bate na porta (a interface pública do módulo).
+
+A analogia falha num ponto: os módulos rodam **juntos, no mesmo processo e no mesmo banco**. Não são serviços
+separados, então não há rede entre eles, mas também não há isolamento forçado. Quem garante a separação é a
+disciplina das regras abaixo e a revisão de código.
+
+Dentro de cada módulo, o fluxo é em camadas:
 
 ```
 Requisição HTTP
@@ -18,521 +29,211 @@ Requisição HTTP
  Controller        → recebe a requisição, chama o service, devolve a view
       │
       ▼
-  Service          → contém as regras de negócio
+  Service          → regras de negócio do caso de uso
       │
       ▼
- Repository        → acessa o banco de dados
+ Repository        → acessa o banco (por uma interface que mora no Domain)
       │
       ▼
-   Model           → representa os dados de uma entidade
+   Domain          → entidades e regras do próprio objeto
 ```
 
 ---
 
-## Estrutura de Pastas
+## Estrutura de pastas
 
 ```
-projeto-base-mvc-php/
-│
-├── public/                          ← Único diretório acessível pelo navegador
-│   ├── index.php                    ← Ponto de entrada de toda requisição
-│   ├── css/
-│   ├── js/
-│   └── images/
-│
+projeto/
+├── public/                         Único diretório acessível pelo navegador
+│   ├── index.php                   Ponto de entrada de toda requisição
+│   ├── css/  js/  images/
+├── bin/sgc.php                     Linha de comando (migrations, módulo, MariaDB)
+├── tests/                          Unit, Integration, Support
 └── src/
-    ├── Core/                        ← Infraestrutura interna (não alterar sem necessidade)
-    │   ├── Auth.php                 ← Login/logout via session
-    │   ├── Container.php            ← Injeção de dependência
-    │   ├── Csrf.php                 ← Proteção contra CSRF
-    │   ├── Database.php             ← Conexão com banco de dados
-    │   ├── Helpers.php              ← Funções globais (old, old_error, flash, csrf)
-    │   ├── Logger.php               ← Registro de erros
-    │   ├── Request.php              ← Classe base de validação
-    │   ├── Router.php               ← Roteamento de URLs
-    │   ├── Storage.php              ← Upload de arquivos
-    │   └── Validations.php          ← Regras de validação (trait)
+    ├── Core/                       Infraestrutura do framework (não mexa sem combinar)
+    │   ├── Router.php  Container.php  Database.php  Transaction.php
+    │   ├── Request.php  Validations.php  Csrf.php  Session.php  SecurityHeaders.php
+    │   ├── RateLimiting.php  Auth.php  Logger.php  Storage.php  FileService.php
     │
-    ├── App/                         ← Código da aplicação (aqui você vai trabalhar)
-    │   │
-    │   ├── Enums/                   ← Valores fixos do sistema
-    │   │   ├── HttpStatus.php       ← Códigos HTTP (200, 404, 500...)
-    │   │   ├── Perfil.php           ← Tipos de perfil (ADMIN, USER)
-    │   │   └── Status.php           ← Status de usuário (ATIVO, INATIVO)
-    │   │
-    │   ├── Http/
-    │   │   ├── Controllers/         ← Recebem requisição e retornam views
-    │   │   │   ├── SharedController.php   ← Controller base (getPage, sidebar...)
-    │   │   │   ├── LoginController.php
-    │   │   │   ├── AdminController.php
-    │   │   │   ├── GovController.php
-    │   │   │   ├── HomeController.php
-    │   │   │   ├── ConfigController.php
-    │   │   │   └── ErrorController.php
-    │   │   │
-    │   │   ├── Middleware/          ← Verificam permissões antes do controller
-    │   │   │   ├── IMiddleware.php        ← Interface (contrato)
-    │   │   │   ├── AuthMiddleware.php     ← Exige usuário logado
-    │   │   │   ├── AdminMiddleware.php    ← Exige perfil ADMIN
-    │   │   │   └── GuestMiddleware.php    ← Redireciona se já estiver logado
-    │   │   │
-    │   │   ├── Requests/            ← Validação de formulários
-    │   │   │   └── LoginRequest.php
-    │   │   │
-    │   │   └── Exceptions/          ← Exceções da aplicação
-    │   │       ├── DomainException.php
-    │   │       └── Usuario/
-    │   │           └── UsuarioException.php
-    │   │
-    │   ├── Infrastructure/
-    │   │   ├── IRepositories/       ← Contratos (interfaces) dos repositórios
-    │   │   │   ├── IUserRepository.php
-    │   │   │   └── IGovRepository.php
-    │   │   └── Repositories/        ← Acesso real ao banco de dados
-    │   │       ├── UserRepository.php
-    │   │       └── GovRepository.php
-    │   │
-    │   ├── Models/                  ← Representam entidades do banco
-    │   │   ├── User.php
-    │   │   └── Governadores.php
-    │   │
-    │   ├── Services/                ← Regras de negócio
-    │   │   ├── IServices/           ← Contratos (interfaces) dos services
-    │   │   │   ├── IAuthService.php
-    │   │   │   ├── IUserService.php
-    │   │   │   ├── IGovService.php
-    │   │   │   └── IAuditoriaService.php
-    │   │   ├── AuthService.php
-    │   │   ├── UserService.php
-    │   │   ├── GovService.php
-    │   │   └── NullAuditoriaService.php   ← Implementação vazia (placeholder)
-    │   │
-    │   ├── Utils/                   ← Utilitários reutilizáveis
-    │   │   ├── View.php             ← Renderiza arquivos de view
-    │   │   ├── Url.php              ← Geração de URLs e redirecionamento
-    │   │   └── EmailSend.php        ← Envio de e-mail
-    │   │
-    │   └── ValueObjects/            ← Objetos que representam um valor com comportamento
-    │       └── Senha.php            ← Hash e verificação de senha
+    ├── Shared/                     Comum a todas as telas
+    │   ├── Http/                   IMiddleware, SharedController (layout + menu), ErrorController
+    │   ├── Support/                View, Url, Toast, helpers.php (csrf(), old(), flash())
+    │   ├── Enums/  Exceptions/     HttpStatus, DomainException
+    │   ├── Views/                  Layout (Shared/) e página 404 (Errors/)
+    │   └── dependencies.php        Database e demais ligações compartilhadas
     │
-    ├── config/
-    │   └── dependencies/            ← Registro de dependências no container
-    │       ├── compartilhado.php    ← Database, middlewares
-    │       ├── governador.php       ← Tudo relacionado a governadores
-    │       └── modulos/
-    │           ├── login.php        ← UserRepository, AuthService, LoginController...
-    │           ├── admin.php
-    │           └── config.php
+    ├── Modules/                    Um módulo por pasta
+    │   ├── Auth/                   Login, sessão, recuperação de senha, middlewares
+    │   ├── Usuarios/               Cadastro e perfil de usuários
+    │   ├── Auditoria/              Registro de quem fez o quê
+    │   ├── Exemplo/                Modelo para copiar
+    │   └── Home/                   Página inicial
+    │       └── (dentro de cada módulo)
+    │           ├── Domain/  Dto/  Services/  Infrastructure/
+    │           ├── Http/ (Controllers, Requests, Middleware)
+    │           ├── Views/<Modulo>/
+    │           ├── routes.php  dependencies.php
     │
-    ├── routes/
-    │   ├── web.php                  ← Carrega todos os arquivos de rota
-    │   └── modulos/                 ← Uma rota por módulo
-    │       ├── login.php
-    │       ├── admin.php
-    │       ├── governador.php
-    │       ├── home.php
-    │       └── config.php
-    │
-    └── views/                       ← Templates HTML com PHP
-        ├── Shared/                  ← Layout base reutilizado por todas as páginas
-        │   ├── index.php            ← Estrutura HTML principal (title, sidebar, content)
-        │   ├── header.php
-        │   ├── footer.php
-        │   ├── sidebar.php
-        │   └── toast.php            ← Mensagens de sucesso/erro
-        ├── Login/
-        ├── Admin/
-        ├── Governadores/
-        ├── Home/
-        ├── Config/
-        └── Errors/
+    ├── Console/                    Código do sgc
+    ├── database/                   base.sql e Migrations/
+    ├── bootstrap.php               Helpers + dependencies.php de cada módulo
+    └── routes.php                  routes.php de cada módulo
 ```
 
 ---
 
-## O Ciclo de uma Requisição
+## O ciclo de uma requisição
 
-Exemplo: usuário acessa `GET /admin`
+Exemplo: o usuário abre `GET /admin`.
 
 ```
 1. public/index.php
-   └── carrega .env, autoload, dependências, rotas
+   └── carrega .env e o autoload, inicia a sessão e envia os cabeçalhos de segurança
+   └── require src/bootstrap.php   → registra as dependências de todos os módulos
+   └── require src/routes.php      → registra as rotas de todos os módulos
    └── $router->run()
 
 2. Router
-   └── encontra a rota GET /admin
-   └── verifica middlewares: [AuthMiddleware, AdminMiddleware]
+   └── encontra a rota GET /admin (declarada em Modules/Usuarios/routes.php)
+   └── roda os middlewares: [AuthMiddleware, AdminMiddleware]
 
-3. AuthMiddleware::handle()
-   └── verifica se há sessão ativa
-   └── se não → redireciona para /
+3. AuthMiddleware::handle()    (Modules/Auth/Http/Middleware)
+   └── sem sessão ativa → redireciona para /
 
 4. AdminMiddleware::handle()
-   └── verifica se o usuário é ADMIN
-   └── se não → redireciona para /home
+   └── não é ADMIN → redireciona para /home
 
-5. AdminController::index()
-   └── chama $this->userService->getAllUsers()
-   └── renderiza View::render('Admin/index', [...])
-   └── retorna parent::getPage('PROJETO - ADMIN', $content, [...])
+5. AdminController::index()    (Modules/Usuarios/Http/Controllers)
+   └── chama o IUserService
+   └── View::render('Admin/index', [...])
+   └── self::getPage('...', $content, [...])  → monta o layout completo
 
-6. View
-   └── SharedController monta o layout completo
-   └── Router faz echo do HTML retornado
+6. Router faz echo do HTML retornado
 ```
 
 ---
 
-## Camada por Camada
+## Camada por camada
 
-### Router — `src/Core/Router.php`
+### Router: `src/Core/Router.php`
 
-Define quais URLs existem e quem as responde.
+Cada módulo declara as suas rotas em `Modules/<Modulo>/routes.php`:
 
 ```php
-// src/routes/modulos/admin.php
 $router->get('/admin', [AdminController::class, 'index'], [AuthMiddleware::class, AdminMiddleware::class]);
-//           ^ URL     ^ Controller + método               ^ Middlewares (executados antes)
-
-$router->post('/admin/novo', [AdminController::class, 'salvar'], [AuthMiddleware::class]);
+$router->post('/admin/salvar', [AdminController::class, 'salvar'], [AuthMiddleware::class, AdminMiddleware::class]);
 ```
 
-**Parâmetros dinâmicos na URL:**
+Todo `POST` já passa por `Csrf::check()`. O `src/routes.php` carrega todos os `Modules/*/routes.php` por `glob`.
+
+### Middleware: `Modules/Auth/Http/Middleware/`
+
+Implementa `Src\Shared\Http\IMiddleware` (um método `handle(): void`). Se a condição falha, redireciona;
+se passa, não faz nada e o fluxo segue. Os middlewares de autenticação ficam no módulo `Auth`; outros
+módulos os usam citando a classe no `routes.php`.
+
+### Controller: `Modules/<Modulo>/Http/Controllers/`
+
+Fino: lê a entrada, valida com um `Request`, chama **um** service e escolhe a resposta.
+
 ```php
-$router->get('/admin/editar/{id}', [AdminController::class, 'editar'], [AuthMiddleware::class]);
-// O método editar() recebe string $id automaticamente
-```
-
----
-
-### Middleware — `src/App/Http/Middleware/`
-
-Executados antes do controller. Se a verificação falhar, redireciona.
-
-| Middleware         | Uso                                      | Quando usar |
-|--------------------|------------------------------------------|-------------|
-| `AuthMiddleware`   | Exige usuário logado                     | Páginas protegidas |
-| `AdminMiddleware`  | Exige perfil ADMIN                       | Área administrativa |
-| `GuestMiddleware`  | Redireciona se já estiver logado         | Login, cadastro |
-
-**Como criar um novo middleware:**
-```php
-// src/App/Http/Middleware/MeuMiddleware.php
-class MeuMiddleware implements IMiddleware
+public function salvar(): never
 {
-    public function handle(): void
-    {
-        if (/* condição não atendida */) {
-            Url::redirect('/');
-        }
-    }
+    $validated = (new ExemploRequest($_POST))->redirectOnFail()->validated();
+    $this->exemploService->create(CriarExemploDto::fromArray($validated));
+    Toast::success('Registro criado!');
+    Url::redirect('/exemplo');
 }
 ```
 
----
+Não faz SQL, não tem regra de negócio, não usa `new` de repositório.
 
-### Controller — `src/App/Http/Controllers/`
+### Request: `Modules/<Modulo>/Http/Requests/`
 
-Recebe a requisição, chama o service, retorna a view. Não contém regras de negócio.
+Declara as regras do formulário (`rules()`) e as mensagens (`messages()`). Estende `Src\Core\Request`.
+`redirectOnFail()` volta para a tela com os erros e os valores antigos (`old()`).
 
-```php
-class GovController extends SharedController
-{
-    public function __construct(private IGovService $govService) {}
+### Service: `Modules/<Modulo>/Services/`
 
-    // Método GET: retorna HTML
-    public function index(): string
-    {
-        $governadores = $this->govService->listarGovernadores();
+Orquestra o caso de uso. Recebe interfaces no construtor, lança exceções de domínio, abre `Transaction::run`
+quando grava mais de uma coisa. Não conhece HTTP, sessão nem HTML.
 
-        $content = View::render('Governadores/index', [
-            'governadores' => $governadores,
-        ]);
+### Domain: `Modules/<Modulo>/Domain/`
 
-        return parent::getPage('PROJETO - GOVERNADORES', $content, [
-            'showSidebar' => true,
-            'activePage'  => 'governadores',
-        ]);
-    }
+Entidades (`User`, `Exemplo`), Value Objects (`Senha`), Enums (`Perfil`, `Status`), exceções do módulo e
+as **interfaces** dos repositórios. Não conhece banco nem framework.
 
-    // Método POST: processa e redireciona
-    public function salvar(): void
-    {
-        $request = (new GovRequest($_POST))->redirectOnFail();
+### Infrastructure: `Modules/<Modulo>/Infrastructure/`
 
-        $this->govService->criarGovernador($request->validated());
-        Url::redirect('/governadores');
-    }
-}
-```
+A parte "suja": SQL com `prepare`, envio de e-mail, auditoria. Implementa as interfaces do `Domain`.
+`AuditoriaUser` e `AuditoriaExemplo` são *Decorators*: embrulham o repositório real e acrescentam auditoria
+sem alterá-lo.
 
-**`SharedController::getPage()`** monta o layout completo (header, sidebar, footer) ao redor do seu conteúdo.
+### View: `Modules/<Modulo>/Views/<Modulo>/`
 
----
+Templates PHP. `View::render('Admin/index', $vars)` procura `Modules/*/Views/Admin/index.php`. O nome é
+**global**, por isso a pasta da view tem o nome do módulo. O `{{placeholder}}` é escapado por padrão (veja a
+seção de segurança do `CLAUDE.md`).
 
-### Request — `src/App/Http/Requests/`
+### Container: `src/Core/Container.php`
 
-Valida o formulário antes de chegar no service. Veja `docs/validacao.md` para referência completa.
+Guarda como montar cada objeto. `Container::set(Chave, fn)` registra; `Container::get(Chave)` devolve a
+instância (criada uma vez e reaproveitada).
 
 ```php
-// Uso padrão em qualquer controller POST
-$request = (new MeuRequest($_POST))->redirectOnFail();
-// Se falhar → redireciona para a página anterior com erros na session
-// Se passar → continua com os dados validados
-
-$data = $request->validated(); // array com os campos que passaram
+Container::set(IUserService::class, static fn () => new UserService(Container::get(IUserRepository::class)));
 ```
+
+Cada módulo registra o que é seu em `Modules/<Modulo>/dependencies.php`. O `src/bootstrap.php` carrega todos.
 
 ---
 
-### Service — `src/App/Services/`
+## Regras entre módulos
 
-Contém as regras de negócio. Nunca acessa o banco diretamente — usa o repository.
+| De → Para | Pode? |
+|---|---|
+| Módulo → `Core` / `Shared` | Sim, livre |
+| Módulo → outro módulo, **pela interface** (`I*Service`, `I*Repository`), exceção, enum, VO do `Domain`, middleware | Sim |
+| Módulo → `Services`/`Infrastructure` **concretos** de outro módulo, ou SQL na tabela dele | **Não** |
+| `Core` / `Shared` → `Modules` | Não (há duas exceções antigas, listadas em "Dívidas conhecidas" do `CLAUDE.md`) |
 
-```php
-class GovService implements IGovService
-{
-    public function __construct(
-        private IGovRepository $govRepository,
-        private Storage $storage
-    ) {}
-
-    public function criarGovernador(array $dados, ?array $arquivo = null): int|bool
-    {
-        // regra de negócio: salvar foto e depois o governador
-        $foto = null;
-        if ($arquivo && $this->storage->validar($arquivo)) {
-            $foto = $this->storage->put($arquivo, 'images/governadores');
-        }
-
-        $governador = Governadores::fromArray($dados, $foto);
-        return $this->govRepository->inserir($governador);
-    }
-}
-```
-
-**Sempre programe para a interface, não para a implementação concreta:**
-```php
-// ✅ Correto — depende da interface
-private IGovRepository $govRepository;
-
-// ❌ Errado — dependência concreta dificulta testes e troca de implementação
-private GovRepository $govRepository;
-```
+Por quê: se o módulo A usa a classe concreta do B, qualquer mudança no B quebra o A, e os dois passam a
+andar juntos. Pela interface, o B pode mudar por dentro à vontade.
 
 ---
 
-### Repository — `src/App/Infrastructure/Repositories/`
+## Como adicionar um módulo
 
-Único lugar que faz SQL. Recebe e retorna Models.
+Use o gerador e depois adapte o conteúdo. Passo a passo em [`como-criar-modulo.md`](como-criar-modulo.md):
 
-```php
-class GovRepository implements IGovRepository
-{
-    private PDO $conn;
-
-    public function __construct(Database $conn)
-    {
-        $this->conn = $conn->getConnection();
-    }
-
-    public function buscarTodos(): array
-    {
-        $stmt = $this->conn->prepare('SELECT * FROM tb_governadores ORDER BY ordem ASC');
-        $stmt->execute();
-        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
-        return array_map(fn ($row) => Governadores::fromArray($row), $rows);
-    }
-}
 ```
+.\sgc modulo Produto --com-tabela
+```
+
+Não existe arquivo central para editar: o `glob` encontra o `dependencies.php` e o `routes.php` do módulo novo.
+O único ponto compartilhado do dia a dia é o menu lateral (`Shared/Views/Shared/sidebar.php`).
 
 ---
 
-### Model — `src/App/Models/`
+## Quando este desenho vale a pena (e quando não)
 
-Representa uma entidade. Só contém dados e comportamentos daquela entidade.
+| Ganho | Custo |
+|---|---|
+| Cada pessoa mexe numa pasta; menos conflito de merge | Mais pastas e arquivos por funcionalidade |
+| Dá para ver de quem é cada parte | Regras entre módulos dependem de revisão (nada impede o `use` indevido) |
+| Módulo grande pode virar serviço separado depois, se um dia precisar | Hoje o banco é compartilhado: separar de verdade exigiria também separar tabelas |
 
-```php
-class User
-{
-    public function __construct(
-        private string $nome,
-        private string $email,
-        private Senha $senha,
-        private Perfil $perfil,
-        private Status $status,
-        // ...
-    ) {}
-
-    public function isAdmin(): bool
-    {
-        return $this->perfil === Perfil::ADMIN;
-    }
-
-    public function verificaSenha(string $senha): bool
-    {
-        return $this->senha->confere($senha);
-    }
-}
-```
-
----
-
-### View — `src/views/`
-
-Arquivos PHP com HTML. Recebem variáveis do controller via `View::render()`.
-
-```php
-// Controller passa variáveis:
-View::render('Admin/index', ['users' => $users, 'total' => 42]);
-
-// Na view, as variáveis ficam disponíveis diretamente:
-// src/views/Admin/index.php
-<?php foreach ($users as $user) { ?>
-    <tr>
-        <td><?php echo htmlspecialchars($user->getNome()); ?></td>
-        <td><?php if ($user->isAdmin()) { ?>Admin<?php } ?></td>
-    </tr>
-<?php } ?>
-```
-
-**Tokens `{{chave}}`** são substituídos por strings simples pelo `View::render()`:
-```php
-// Controller:
-View::render('Login/index', ['formAction' => '/login', 'titulo' => 'Entrar']);
-
-// View:
-<form action="{{formAction}}">
-<h1>{{titulo}}</h1>
-```
-
----
-
-### Container — `src/Core/Container.php`
-
-Gerencia a criação e o compartilhamento de instâncias. Evita criar a mesma instância múltiplas vezes.
-
-```php
-// Registrar: src/config/dependencies/modulos/login.php
-Container::set(IUserRepository::class, function () {
-    return new UserRepository(Container::get(Database::class));
-});
-
-Container::set(IAuthService::class, function () {
-    return new AuthService(Container::get(IUserRepository::class));
-});
-
-// Usar (feito automaticamente pelo Router):
-Container::get(LoginController::class);
-```
-
-**Quando adicionar um novo módulo**, você precisa criar o arquivo em `src/config/dependencies/modulos/` e registrar as dependências na ordem:
-1. Repository
-2. Service
-3. Controller
-
----
-
-### Injeção de Dependência
-
-O sistema usa injeção via construtor. O Container resolve automaticamente.
-
-```
-LoginController
-    └── depende de IAuthService  →  Container resolve → AuthService
-    └── depende de IUserService  →  Container resolve → UserService
-                                          └── depende de IUserRepository → UserRepository
-                                                              └── depende de Database
-```
-
----
-
-## Como adicionar um novo módulo completo
-
-Exemplo: módulo **Eventos**
-
-### 1. Model
-```
-src/App/Models/Evento.php
-```
-
-### 2. Interface do Repository
-```
-src/App/Infrastructure/IRepositories/IEventoRepository.php
-```
-
-### 3. Repository
-```
-src/App/Infrastructure/Repositories/EventoRepository.php
-```
-
-### 4. Interface do Service
-```
-src/App/Services/IServices/IEventoService.php
-```
-
-### 5. Service
-```
-src/App/Services/EventoService.php
-```
-
-### 6. Request (se houver formulário)
-```
-src/App/Http/Requests/EventoRequest.php
-```
-
-### 7. Controller
-```
-src/App/Http/Controllers/EventoController.php
-```
-
-### 8. Views
-```
-src/views/Eventos/index.php
-src/views/Eventos/criar.php
-src/views/Eventos/editar.php
-```
-
-### 9. Rotas
-```
-src/routes/modulos/evento.php
-```
-```php
-$router->get('/eventos', [EventoController::class, 'index'], [AuthMiddleware::class]);
-$router->post('/eventos/novo', [EventoController::class, 'salvar'], [AuthMiddleware::class]);
-```
-
-### 10. Dependências
-```
-src/config/dependencies/evento.php
-```
-```php
-Container::set(IEventoRepository::class, fn () =>
-    new EventoRepository(Container::get(Database::class))
-);
-
-Container::set(IEventoService::class, fn () =>
-    new EventoService(Container::get(IEventoRepository::class))
-);
-
-Container::set(EventoController::class, fn () =>
-    new EventoController(Container::get(IEventoService::class))
-);
-```
-
-Depois inclua no `src/config/dependencies.php`:
-```php
-require __DIR__ . '/dependencies/evento.php';
-```
+Para um sistema pequeno de uma pessoa só, camadas globais são mais simples. O modular compensa quando há várias
+pessoas trabalhando em paralelo.
 
 ---
 
 ## Regras de ouro
 
-1. **Controller não faz SQL** — delega para o Service
-2. **Service não faz SQL** — delega para o Repository
-3. **Repository só faz SQL** — não contém lógica de negócio
-4. **View não chama Service** — recebe os dados prontos do Controller
-5. **Programe para interfaces** — use `IUserRepository`, não `UserRepository` nos construtores
-6. **Valide no Request** — nunca valide `$_POST` diretamente no Controller
+1. Controller fino: sem regra de negócio, sem SQL.
+2. Service depende de **interface**, nunca de `new Repository()`.
+3. SQL só com `prepare`/`bindValue`.
+4. Todo formulário `POST` leva `<?= csrf() ?>`.
+5. Mensagem de erro de login e recuperação é genérica: nunca revela se o e-mail existe.
+6. Mexa só no seu módulo; `Core` e `Shared` só com aviso e revisão.
+7. Toda mudança tem teste (veja a seção 8 do `CLAUDE.md`).

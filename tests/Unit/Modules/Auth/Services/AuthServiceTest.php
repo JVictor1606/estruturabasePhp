@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Modules\Auth\Services;
 
-use Modular\Modules\Auth\Services\AuthService;
-use Modular\Modules\Usuarios\Domain\UsuarioException;
+use Src\Modules\Auth\Services\AuthService;
+use Src\Modules\Usuarios\Domain\UsuarioException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Tests\Support\FakeUserRepository;

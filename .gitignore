@@ -35,3 +35,19 @@ Limiting/appLimiting.txt
 
 # Estado de execucao (limitador de tentativas) e logs: nao versionar
 /Limiting/
+
+# Cache do PHPUnit
+/.phpunit.cache/
+/.phpunit.result.cache
+
+# SQL gerado para o MariaDB (php bin/sgc.php mariadb:gerar): e derivado, nao versionar
+/src/database/mariadb/
+
+# Registro local das migrations aplicadas (migration:marcar): e do ambiente de cada maquina, nao versionar
+/src/database/.migrations-aplicadas.json
+
+# Cache do php-cs-fixer
+/.php-cs-fixer.cache
+
+# Banco completo gerado (sgc base:gerar): e derivado, nao versionar
+/src/database/base_completo.sql

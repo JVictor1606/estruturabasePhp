@@ -1,10 +1,16 @@
 parameters:
     level: 5
     paths:
-        - src/App
         - src/Core
+        - src/Modules
+        - src/Shared
+        - src/Console
     excludePaths:
-        - src/views
-        - src/routes
-        - src/config
-        - src/database
+        - src/Modules/*/Views/*
+        - src/Modules/*/routes.php
+        - src/Modules/*/dependencies.php
+        - src/Shared/Views/*
+        - src/Shared/dependencies.php
+        - src/bootstrap.php
+        - src/routes.php
+        - src/database/*

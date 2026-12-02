@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Integration\Modules\Auth;
 
-use Modular\Modules\Auth\Services\AuthService;
-use Modular\Modules\Usuarios\Domain\UsuarioException;
-use Modular\Modules\Usuarios\Infrastructure\UserRepository;
+use Src\Modules\Auth\Services\AuthService;
+use Src\Modules\Usuarios\Domain\UsuarioException;
+use Src\Modules\Usuarios\Infrastructure\UserRepository;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Tests\Support\DatabaseTestCase;
 use Tests\Support\UserFactory;
@@ -59,7 +59,7 @@ final class AuthServiceComBancoTest extends DatabaseTestCase
         $_SESSION['user_id'] = $user->getId();
         $this->assertTrue($this->service->checkLogin());
 
-        $user->setStatus(\Modular\Modules\Usuarios\Domain\Status::INATIVO);
+        $user->setStatus(\Src\Modules\Usuarios\Domain\Status::INATIVO);
         $this->repositorio()->updateUser($user);
 
         $this->assertFalse($this->service->checkLogin());

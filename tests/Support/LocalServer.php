@@ -6,7 +6,7 @@ namespace Tests\Support;
 
 use RuntimeException;
 
-/** Sobe o app modular no servidor embutido do PHP, apontado para o banco de teste. */
+/** Sobe o app no servidor embutido do PHP, apontado para o banco de teste. */
 final class LocalServer
 {
     /** @param resource $processo */

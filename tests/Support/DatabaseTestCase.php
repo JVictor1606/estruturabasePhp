@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Support;
 
-use Modular\Core\Database;
-use Modular\Modules\Usuarios\Infrastructure\UserRepository;
+use Src\Core\Database;
+use Src\Modules\Usuarios\Infrastructure\UserRepository;
 use PDO;
-use PDOException;
 use PHPUnit\Framework\TestCase;
 
 /** Base dos testes que precisam de MySQL: banco *_test limpo antes de cada teste. */
@@ -19,8 +18,9 @@ abstract class DatabaseTestCase extends TestCase
     {
         try {
             self::$pdo = TestDatabase::preparar();
-        } catch (PDOException) {
-            self::markTestSkipped('MySQL indisponível para os testes de integração (confira as variáveis DB_* do .env).');
+        } catch (BancoIndisponivel $e) {
+            // Só a falta de conexão pula. Erro de SQL no schema (base.sql ou migration) falha o teste, de propósito.
+            self::markTestSkipped($e->getMessage());
         }
     }
 

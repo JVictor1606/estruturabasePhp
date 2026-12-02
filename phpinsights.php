@@ -6,8 +6,9 @@ return [
     'preset' => 'default',
     'ide' => 'phpstorm',
     'exclude' => [
-        'src/views',
-        'src/Core/Helpers.php',
+        // Views são templates HTML; as de cada módulo ficam em src/Modules/<Modulo>/Views (liste novas aqui).
+        'src/Shared/Views',
+        'src/Shared/Support/helpers.php',
     ],
     'add' => [],
     'remove' => [

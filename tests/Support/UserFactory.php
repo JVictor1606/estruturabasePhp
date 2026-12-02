@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Support;
 
-use Modular\Modules\Usuarios\Domain\Perfil;
-use Modular\Modules\Usuarios\Domain\Senha;
-use Modular\Modules\Usuarios\Domain\Status;
-use Modular\Modules\Usuarios\Domain\User;
+use Src\Modules\Usuarios\Domain\Perfil;
+use Src\Modules\Usuarios\Domain\Senha;
+use Src\Modules\Usuarios\Domain\Status;
+use Src\Modules\Usuarios\Domain\User;
 
 /** Monta usuários de teste sem repetir o construtor em cada teste. */
 final class UserFactory

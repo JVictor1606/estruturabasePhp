@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Modules\Usuarios\Domain;
 
-use Modular\Modules\Usuarios\Domain\Senha;
-use Modular\Modules\Usuarios\Domain\UsuarioException;
+use Src\Modules\Usuarios\Domain\Senha;
+use Src\Modules\Usuarios\Domain\UsuarioException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;

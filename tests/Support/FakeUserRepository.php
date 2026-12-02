@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Support;
 
-use Modular\Modules\Usuarios\Domain\IUserRepository;
-use Modular\Modules\Usuarios\Domain\User;
+use Src\Modules\Usuarios\Domain\IUserRepository;
+use Src\Modules\Usuarios\Domain\User;
 
 /** Repositório em memória: permite testar serviços sem banco. */
 final class FakeUserRepository implements IUserRepository

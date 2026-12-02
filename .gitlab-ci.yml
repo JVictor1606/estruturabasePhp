@@ -105,8 +105,8 @@ php:stan:
     - .install-deps
   script:
     - |
-      vendor/bin/phpstan analyse --configuration=phpstan.neon --no-progress --error-format=gitlab > phpstan-report.json 2>/dev/null || true
-      vendor/bin/phpstan analyse --configuration=phpstan.neon --no-progress --error-format=table
+      vendor/bin/phpstan analyse --memory-limit=1G --configuration=phpstan.neon --no-progress --error-format=gitlab > phpstan-report.json 2>/dev/null || true
+      vendor/bin/phpstan analyse --memory-limit=1G --configuration=phpstan.neon --no-progress --error-format=table
   artifacts:
     when: always
     reports:

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Modules\Auth\Services;
 
-use Modular\Modules\Auth\Services\AuthService;
-use Modular\Modules\Usuarios\Domain\Perfil;
-use Modular\Modules\Usuarios\Domain\Senha;
-use Modular\Modules\Usuarios\Domain\Status;
-use Modular\Modules\Usuarios\Domain\User;
-use Modular\Modules\Usuarios\Domain\UsuarioException;
+use Src\Modules\Auth\Services\AuthService;
+use Src\Modules\Usuarios\Domain\Perfil;
+use Src\Modules\Usuarios\Domain\Senha;
+use Src\Modules\Usuarios\Domain\Status;
+use Src\Modules\Usuarios\Domain\User;
+use Src\Modules\Usuarios\Domain\UsuarioException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;

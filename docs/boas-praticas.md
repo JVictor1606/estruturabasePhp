@@ -64,7 +64,7 @@ public function setId(int $id): void {}
 - Classes PHP: **PascalCase** → `LoginController.php`
 - Pastas: **PascalCase** → `Controllers/`, `Middleware/`
 - Views: **PascalCase** para pastas, **kebab-case** para arquivos → `Login/esqueci-senha.php`
-- Rotas e configs: **camelCase** ou **kebab-case** → `web.php`, `governador.php`
+- Rotas e configs: **camelCase** ou **kebab-case** → `routes.php`, `dependencies.php` (dentro do módulo)
 
 ---
 
@@ -409,7 +409,7 @@ class GovController extends SharedController
 ```
 
 ### Registre no Container corretamente
-Todo controller, service e repository deve ser registrado em `src/config/dependencies/`:
+Todo controller, service e repository deve ser registrado no `dependencies.php` do seu módulo (`src/Modules/<Modulo>/dependencies.php`):
 ```php
 // Ordem correta: repository → service → controller
 Container::set(IEventoRepository::class, fn () =>
@@ -484,7 +484,7 @@ O toast é lido e exibido automaticamente pelo `SharedController` no próximo ca
 
 ### Use exceções de domínio para erros esperados
 ```php
-// src/App/Http/Exceptions/Usuario/UsuarioException.php
+// src/Modules/Usuarios/Domain/UsuarioException.php
 class UsuarioException extends DomainException
 {
     public static function naoEncontrado(): self

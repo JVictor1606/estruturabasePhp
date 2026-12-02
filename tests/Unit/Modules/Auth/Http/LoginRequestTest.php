@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Modules\Auth\Http;
 
-use Modular\Core\Request;
-use Modular\Core\Validations;
-use Modular\Modules\Auth\Http\Requests\LoginRequest;
+use Src\Core\Request;
+use Src\Core\Validations;
+use Src\Modules\Auth\Http\Requests\LoginRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;

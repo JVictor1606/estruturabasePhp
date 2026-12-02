@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Integration\Modules\Usuarios;
 
-use Modular\Core\Database;
-use Modular\Modules\Usuarios\Domain\Perfil;
-use Modular\Modules\Usuarios\Domain\Status;
-use Modular\Modules\Usuarios\Domain\UsuarioException;
-use Modular\Modules\Usuarios\Infrastructure\UserRepository;
+use Src\Core\Database;
+use Src\Modules\Usuarios\Domain\Perfil;
+use Src\Modules\Usuarios\Domain\Status;
+use Src\Modules\Usuarios\Domain\UsuarioException;
+use Src\Modules\Usuarios\Infrastructure\UserRepository;
 use PDOException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Tests\Support\DatabaseTestCase;

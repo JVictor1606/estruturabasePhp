@@ -2,8 +2,7 @@
    lê até o próprio app.css da build anterior e o resultado deixa de ser reproduzível. */
 @import "tailwindcss" source(none);
 
-@source "../../src/views/**/*.php";
-@source "../../modular/**/Views/**/*.php";
+@source "../../src/**/Views/**/*.php";
 @source "../../public/js/**/*.js";
 
 /* =====================================================================================
@@ -17,7 +16,7 @@
 
    COMO TROCAR AS FONTES
    1) Troque --font-sans / --font-serif abaixo.
-   2) Troque o <link> da fonte em modular/Shared/Views/Shared/index.php (Google Fonts).
+   2) Troque o <link> da fonte em src/Shared/Views/Shared/index.php (Google Fonts).
 
    Depois de editar: npm run build   (gera public/css/app.css)
    ===================================================================================== */

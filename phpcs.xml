@@ -33,8 +33,9 @@
             <property name="lineLimit" value="120"/>
             <property name="absoluteLineLimit" value="150"/>
         </properties>
-        <exclude-pattern>src/views/*</exclude-pattern>
-        <exclude-pattern>src/App/Utils/EmailSend.php</exclude-pattern>
+        <exclude-pattern>src/Modules/*/Views/*</exclude-pattern>
+        <exclude-pattern>src/Shared/Views/*</exclude-pattern>
+        <exclude-pattern>src/Modules/Auth/Infrastructure/EmailTemplates/*</exclude-pattern>
     </rule>
 
     <!-- Proibir funções de debug -->

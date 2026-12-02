@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Support;
 
-use Modular\Modules\Auth\Infrastructure\IEmailSender;
+use Src\Modules\Auth\Infrastructure\IEmailSender;
 
 /** Guarda os e-mails em memória em vez de enviar. */
 final class FakeEmailSender implements IEmailSender

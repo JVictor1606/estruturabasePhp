@@ -1,7 +1,10 @@
-# Framework MVC PHP — Base Modular para Equipes
+# Base PHP — Monolito Modular para Equipes
 
-Projeto base para desenvolvimento em equipe usando o padrão MVC com PHP puro.
-Cada módulo é isolado e independente, permitindo que membros da equipe trabalhem em paralelo sem conflitos.
+Projeto base em PHP puro, organizado como **monolito modular**: um único sistema, dividido em módulos
+independentes (`Auth`, `Usuarios`, `Exemplo`...). Cada pessoa trabalha no seu módulo, o que reduz conflito
+de merge e deixa claro de quem é cada parte.
+
+> Regras de código, tema, segurança e testes: [`CLAUDE.md`](CLAUDE.md). Linha de comando: [`docs/comandos.md`](docs/comandos.md).
 
 ---
 
@@ -9,83 +12,62 @@ Cada módulo é isolado e independente, permitindo que membros da equipe trabalh
 
 ```
 estruturabaseMvcPhp/
-├── public/               # Ponto de entrada (index.php), assets (css, js, images)
-│   └── index.php         # Bootstrap: carrega .env → DI → Router
-│
-└── src/
-    ├── Core/             # Framework — NÃO edite sem necessidade
-    │   ├── Router.php        Roteador HTTP com suporte a middleware
-    │   ├── Container.php     Container de injeção de dependência
-    │   ├── Database.php      Wrapper PDO
-    │   ├── Request.php       Validação de formulários
-    │   ├── Auth.php          Sessão e autenticação
-    │   ├── Csrf.php          Proteção CSRF
-    │   ├── FileService.php   Upload e conversão de imagens (WebP)
-    │   ├── Logger.php        Log em arquivo
-    │   └── Helpers.php       Funções globais: csrf(), old(), flash()
-    │
-    └── App/
-        ├── Models/           Uma classe por entidade de domínio
-        ├── Enums/            Status, Perfil, HttpStatus
-        ├── Http/
-        │   ├── Controllers/  Um controller por módulo
-        │   ├── Middleware/   Auth, Admin, Guest, RateLimit
-        │   ├── Requests/     Validação de formulários por módulo
-        │   └── Exceptions/   Exceções de domínio por módulo
-        ├── Services/
-        │   ├── IServices/    Interfaces de serviço
-        │   └── Auditoria/    Decorators de auditoria (opcional)
-        ├── Infrastructure/
-        │   ├── IRepositories/ Interfaces de repositório
-        │   └── Repositories/  Implementações PDO
-        ├── Utils/            View, Url, Toast
-        └── views/            Templates PHP por módulo
+├── public/                   Ponto de entrada (index.php), css, js, imagens
+├── bin/sgc.php               Ferramentas de linha de comando (atalho: .\sgc no Windows)
+├── src/
+│   ├── Core/                 Framework: Router, Container, Database, Csrf, Request, Session, RateLimiting...
+│   ├── Shared/               Comum às telas: View, Url, Toast, Enums, layout (Views/Shared), página 404
+│   ├── Modules/<Modulo>/     UM módulo = UMA responsabilidade de negócio
+│   │   ├── Domain/             Entidades, Value Objects, Enums, Exceptions, interfaces de repositório
+│   │   ├── Dto/                Dados de entrada dos casos de uso
+│   │   ├── Services/           Casos de uso (+ interface)
+│   │   ├── Infrastructure/     Banco, e-mail, auditoria
+│   │   ├── Http/               Controllers, Requests, Middleware
+│   │   ├── Views/<Modulo>/     Telas
+│   │   ├── routes.php          Rotas do módulo (carregadas sozinhas)
+│   │   └── dependencies.php    Ligações do Container do módulo (carregadas sozinhas)
+│   ├── Console/              Código do sgc (migrations, gerador de módulo, cópia MariaDB)
+│   ├── database/             base.sql (schema de partida) e Migrations/
+│   ├── bootstrap.php         Carrega as dependências de cada módulo
+│   └── routes.php            Carrega as rotas de cada módulo
+└── tests/                    Unit (sem banco), Integration (MySQL *_test + HTTP), Support
 ```
+
+Módulos que já vêm prontos: `Auth` (login, sessão, recuperação de senha), `Usuarios`, `Auditoria`, `Home` e
+`Exemplo` (modelo para copiar).
 
 ---
 
 ## Como criar um novo módulo
 
-Cada módulo segue o **padrão de 10 arquivos**. Copie o módulo `Exemplo` e renomeie para o seu domínio.
-
 ```
-Módulo: Produto
-├── src/App/Models/Produto.php
-├── src/App/Http/Controllers/ProdutoController.php
-├── src/App/Services/ProdutoService.php
-├── src/App/Services/IServices/IProdutoService.php
-├── src/App/Infrastructure/Repositories/ProdutoRepository.php
-├── src/App/Infrastructure/IRepositories/IProdutoRepository.php
-├── src/App/Http/Requests/ProdutoRequest.php
-├── src/App/Http/Exceptions/Produto/ProdutoException.php
-├── src/routes/modulos/produto.php
-├── src/config/dependencies/modulos/produto.php
-└── src/views/Produto/  (index.php, criar.php, editar.php)
+.\sgc modulo Produto --com-tabela
 ```
 
-### Passos
+Isso copia `src/Modules/Exemplo/` para `src/Modules/Produto/` já com os nomes trocados e cria a migration
+da tabela. Os arquivos de rotas e de dependências são descobertos sozinhos (`glob`): não há onde registrar.
 
-1. **Copie** os arquivos do módulo `Exemplo` e renomeie as classes/namespaces
-2. **Adicione a tabela** no banco com a estrutura `tb_nome_modulo`
-3. **Registre a rota** no `src/routes/modulos/novomodulo.php` — é descoberta automaticamente
-4. **Registre o DI** no `src/config/dependencies/modulos/novomodulo.php` — descoberto automaticamente
-5. **Adicione o link** no menu em `src/views/Shared/sidebar.php`
+Depois, à mão:
 
-> Os arquivos de rotas e DI são descobertos automaticamente via `glob()` — não é preciso registrá-los manualmente.
+1. Troque os campos de exemplo (`titulo`, `descricao`) pelos do seu domínio (procure os `TODO`).
+2. Ajuste rotas, views e a tabela.
+3. Adicione o link no menu (`src/Shared/Views/Shared/sidebar.php`): é o único ponto compartilhado.
+4. Escreva os testes.
+
+Passo a passo completo, com código: [`docs/como-criar-modulo.md`](docs/como-criar-modulo.md).
 
 ---
 
 ## Trabalho em equipe
 
-O projeto é projetado para minimizar conflitos de merge:
+| Pessoa | Responsabilidade |
+|--------|------------------|
+| Dev A  | Módulo `Produto`: tudo dentro de `src/Modules/Produto/` |
+| Dev B  | Módulo `Cliente`: tudo dentro de `src/Modules/Cliente/` |
+| Dev C  | Módulo `Pedido`: tudo dentro de `src/Modules/Pedido/` |
 
-| Membro | Responsabilidade |
-|--------|-----------------|
-| Dev A  | Módulo `Produto` — cria seus 10 arquivos isolados |
-| Dev B  | Módulo `Cliente` — cria seus 10 arquivos isolados |
-| Dev C  | Módulo `Pedido`  — cria seus 10 arquivos isolados |
-
-Nenhum módulo toca nos arquivos do outro. O único arquivo compartilhado no dia a dia é o `sidebar.php` (menu de navegação).
+Um módulo não toca nos arquivos do outro. Os pontos compartilhados (`Core/`, `Shared/`, `sidebar.php`,
+`composer.json`, `phpunit.xml`, `base.sql`) mudam com aviso e revisão.
 
 ---
 
@@ -95,57 +77,52 @@ Nenhum módulo toca nos arquivos do outro. O único arquivo compartilhado no dia
 # 1. Clone o repositório
 git clone <url-do-repo>
 
-# 2. Instale as dependências PHP
+# 2. Dependências PHP e de front-end (Tailwind CSS)
 composer install
-
-# 3. Instale as dependências de front-end (Tailwind CSS)
 npm install
 npm run build
 
-# 4. Configure o ambiente
+# 3. Configure o ambiente
 cp .env.example .env
-# Edite .env com suas credenciais de banco
+# Edite o .env com as credenciais do banco
 
-# 5. Importe o banco de dados base
+# 4. Crie o banco a partir do schema base
 mysql -u root -p < src/database/base.sql
 
-# 6. Aponte o Apache para a pasta public/
+# 5. Aponte o Apache para a pasta public/
 # DocumentRoot: .../estruturabaseMvcPhp/public
 ```
 
 ---
 
-## Ferramentas de qualidade
+## Qualidade e testes
 
 ```bash
-# Análise estática
-vendor/bin/phpstan analyse src
+composer test                       # unit + integration (a integração precisa do MySQL ligado)
+composer test:unit                  # só os rápidos, sem banco
 
-# Padrão de código PSR-12
-vendor/bin/phpcs src
-
-# Testes unitários
-vendor/bin/phpunit
-
-# Métricas de qualidade
-vendor/bin/phpinsights
+vendor/bin/phpstan analyse --memory-limit=1G --configuration=phpstan.neon   # análise estática
+vendor/bin/phpcs --standard=phpcs.xml                                       # padrão PSR-12
+vendor/bin/phpinsights analyse src                                          # métricas
 ```
 
 ---
 
 ## Variáveis de ambiente
 
-| Variável             | Descrição                    |
-|----------------------|------------------------------|
-| `DB_HOST`            | Host do banco de dados        |
-| `DB_NAME`            | Nome do banco de dados        |
-| `DB_USER`            | Usuário do banco              |
-| `DB_PASS`            | Senha do banco                |
+| Variável        | Descrição |
+|-----------------|-----------|
+| `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS` | Conexão com o banco |
+| `DB_NAME_TEST`  | Banco dos testes de integração (precisa terminar em `_test`; padrão `<DB_NAME>_test`) |
+| `EMAIL_DRIVER`  | `http` envia e-mail de verdade; `arquivo` grava em `EMAIL_ARQUIVO` (use no desenvolvimento) |
+| `CHAVE_EMAIL`   | Chave do serviço de envio de e-mail |
 
 ---
 
 ## Leia mais
 
-- [`docs/como-criar-modulo.md`](docs/como-criar-modulo.md) — guia detalhado com código de exemplo
-- [`docs/arquitetura.md`](docs/arquitetura.md) — decisões de arquitetura
-- [`docs/boas-praticas.md`](docs/boas-praticas.md) — convenções do projeto
+- [`CLAUDE.md`](CLAUDE.md): guia do projeto (estrutura, camadas, tema, segurança, testes)
+- [`docs/comandos.md`](docs/comandos.md): como usar o `sgc` (migrations, módulo, MariaDB)
+- [`docs/como-criar-modulo.md`](docs/como-criar-modulo.md): módulo novo, passo a passo
+- [`docs/arquitetura.md`](docs/arquitetura.md): decisões de arquitetura
+- [`docs/boas-praticas.md`](docs/boas-praticas.md): convenções do projeto

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Modules\Usuarios\Domain;
 
-use Modular\Modules\Usuarios\Domain\Perfil;
-use Modular\Modules\Usuarios\Domain\Senha;
-use Modular\Modules\Usuarios\Domain\Status;
-use Modular\Modules\Usuarios\Domain\User;
-use Modular\Modules\Usuarios\Domain\UsuarioException;
+use Src\Modules\Usuarios\Domain\Perfil;
+use Src\Modules\Usuarios\Domain\Senha;
+use Src\Modules\Usuarios\Domain\Status;
+use Src\Modules\Usuarios\Domain\User;
+use Src\Modules\Usuarios\Domain\UsuarioException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Tests\Support\UserFactory;

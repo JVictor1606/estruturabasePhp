@@ -21,17 +21,11 @@
         <testsuite name="integration">
             <directory>tests/Integration</directory>
         </testsuite>
-
-        <!-- Teste antigo da versão src/. O tests/UserTestes/enumTest.php fica de fora: já quebrava no HEAD. -->
-        <testsuite name="legacy-src">
-            <file>tests/LoginTest.php</file>
-        </testsuite>
     </testsuites>
 
     <source ignoreIndirectDeprecations="true" restrictNotices="true" restrictWarnings="true">
         <include>
             <directory>src</directory>
-            <directory>modular</directory>
         </include>
     </source>
 </phpunit>
