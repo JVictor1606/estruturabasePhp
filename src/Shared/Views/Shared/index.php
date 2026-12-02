@@ -79,6 +79,7 @@ $isLoginPage = is_string($bodyClass) && str_contains($bodyClass, 'login-page');
         </div>
     </div>
     <script src="js/modal-excluir.js"></script>
+    <script src="js/utils/envio-unico.js"></script>
     <?php if (! $isLoginPage) : ?>
         <script>
             (function () {
@@ -213,11 +214,6 @@ $isLoginPage = is_string($bodyClass) && str_contains($bodyClass, 'login-page');
                 e.preventDefault();
                 return;
             }
-
-            var submitButtons = form.querySelectorAll('button[type="submit"], input[type="submit"]');
-            submitButtons.forEach(function (btn) {
-                btn.disabled = true;
-            });
         }
 
         document.addEventListener('DOMContentLoaded', function () {
